@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euler Circuits and Coloring</title>
+<meta name="claude:search" content="A tabbed interactive review for high school discrete math on Euler paths, Euler circuits and graph coloring. Students pick a level (0–2 or 3–4), read short notes, trace graphs, build their own graphs, try the Königsberg bridges, color a map and graphs, and answer scored practice with typed answers, tapping, tracing and coloring tasks. No login. Graph paper notebook look with bright marker colors.">
+<script>try{document.documentElement.dataset.lv=JSON.parse(localStorage.getItem('gt-lv'))||'a'}catch(e){document.documentElement.dataset.lv='a'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, low-pressure review that talks to students plainly
+   IDEA: a graph-paper math notebook with tabbed dividers, marked up with highlighters
+   PICTURE: live graphs students trace, build and color, large and central
+   COLOUR and TYPE: white grid paper, navy ink, five marker colors; Lexend with Kalam margin notes
+   LAYOUT: sticky tab bar; each tab is notes beside a switchable explorer, or one practice column */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fd,#0d1321);--paper:light-dark(#fff,#151d30);--ink:light-dark(#14213d,#e8edf7);--soft:light-dark(#56627d,#9eaac4);--line:light-dark(#d7deec,#2a3550);--grid:light-dark(#e6ecf7,#141c30);--edge:light-dark(#8a96b0,#66738f);--acc:#ef476f;--acc2:light-dark(#1d4ed8,#86a8ff);--ok:light-dark(#0b8a66,#3fd3a3);--no:light-dark(#c62845,#ff7a93);--water:light-dark(#cfe4fb,#1b3454);--land:light-dark(#efe3c4,#4a4231)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .4em}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.btn{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}.btn:hover{background:var(--grid)}.btn.pri{background:var(--ink);color:var(--paper)}.btn[hidden]{display:none}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.only-b{display:none!important}html[data-lv=b] .only-b{display:revert!important}html[data-lv=b] .only-a{display:none!important}
+.margin{font-family:Kalam,cursive;font-size:18px;color:var(--acc2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dot{display:none}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:static;z-index:5;background:color-mix(in srgb,var(--paper) 94%,transparent);border-bottom:2px solid var(--ink);backdrop-filter:blur(6px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px max(5vw,16px)}
+.brand{font-weight:700;font-size:17px;white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1 1 420px;padding:2px}
+.tab{flex:none;font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px 10px 0 0;border:2px solid transparent;border-bottom:0;background:none;color:var(--soft);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}.tab:hover:not([aria-selected=true]){background:var(--grid);color:var(--ink)}
+.lvmini{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}.lvmini button{font:600 14px Lexend,sans-serif;min-height:40px;padding:4px 12px;border:0;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}.lvmini button[aria-pressed=true]{background:var(--acc);color:#fff}
+.chip{font-weight:600;font-size:14px;padding:6px 12px;border-radius:99px;background:var(--ink);color:var(--paper);white-space:nowrap}
+@media(min-width:900px){.top{position:sticky;top:0}}
+[role=tabpanel][hidden]{display:none}
+</style>
+<header class="top"><div class="wrap">
+  <span class="brand">Graph Review</span>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-home" aria-controls="p-home" data-tab="home">Start</button>
+    <button class="tab" role="tab" id="t-euler" aria-controls="p-euler" data-tab="euler">Euler circuits</button>
+    <button class="tab" role="tab" id="t-euler-practice" aria-controls="p-euler-practice" data-tab="euler-practice">Euler practice</button>
+    <button class="tab" role="tab" id="t-coloring" aria-controls="p-coloring" data-tab="coloring">Graph coloring</button>
+    <button class="tab" role="tab" id="t-coloring-practice" aria-controls="p-coloring-practice" data-tab="coloring-practice">Coloring practice</button>
+  </div>
+  <div class="lvmini" role="group" aria-label="Level"><button data-l="a" aria-pressed="true">Level 0–2</button><button data-l="b" aria-pressed="false">Level 3–4</button></div>
+  <span class="chip" id="ptsChip">0 pts</span>
+</div></header>
+
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,5.2vw,52px)}.hero p{font-size:17px;max-width:52ch;color:var(--soft)}
+.lvsw{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}.lvbtn{flex:1 1 200px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font:inherit}
+.lvbtn b{display:block;font-size:17px}.lvbtn span{font-size:14px;color:var(--soft)}.lvbtn[aria-pressed=true]{border-color:var(--acc);box-shadow:4px 4px 0 var(--acc)}
+.heroart{background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);padding:10px}.heroart svg{width:100%;height:auto;display:block}
+.hp{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:820;animation:trace 6s linear infinite}
+@keyframes trace{0%{stroke-dashoffset:820}70%,100%{stroke-dashoffset:0}}
+.hbase{fill:none;stroke:var(--line);stroke-width:6;stroke-linejoin:round}.hv{fill:var(--paper);stroke:var(--ink);stroke-width:3}.hw line{stroke:var(--edge);stroke-width:4}
+.hc{stroke:var(--ink);stroke-width:3;animation:fadein 6s ease infinite both}@keyframes fadein{0%,8%{opacity:.15}20%,100%{opacity:1}}
+.hcap{font:400 17px Kalam,cursive;fill:var(--soft);text-anchor:middle}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+.go{text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;cursor:pointer}.go:hover{box-shadow:5px 5px 0 var(--acc2)}.go b{display:block;font-size:18px;margin-bottom:4px}.go span{font-size:15px;color:var(--soft)}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<section role="tabpanel" id="p-home" aria-labelledby="t-home">
+<div class="band hero"><div class="wrap">
+  <div>
+    <h1>Euler circuits and graph coloring</h1>
+    <p>A review you can poke at. Pick your level, skim the notes, play with the tools, then practice. Nothing to log into. Points save in this browser.</p>
+    <div class="lvsw" role="group" aria-label="Choose your level">
+      <button class="lvbtn" data-l="a" aria-pressed="true"><b>Level 0–2</b><span>Core ideas and the rules</span></button>
+      <button class="lvbtn" data-l="b" aria-pressed="false"><b>Level 3–4</b><span>Why it works, algorithms, bounds</span></button>
+    </div>
+    <p class="margin">You can switch levels anytime from the top bar.</p>
+  </div>
+  <div class="heroart" aria-hidden="true">
+    <svg viewBox="0 0 520 230">
+      <path class="hbase" d="M60 45 L60 185 L160 115 L260 45 L260 185 L160 115 Z"/>
+      <path id="bowtie" class="hp" d="M60 45 L60 185 L160 115 L260 45 L260 185 L160 115 Z"/>
+      <circle class="dot" r="9" fill="#ef476f"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.7;1" calcMode="linear"><mpath href="#bowtie"/></animateMotion></circle>
+      <circle class="hv" cx="60" cy="45" r="12"/><circle class="hv" cx="60" cy="185" r="12"/><circle class="hv" cx="160" cy="115" r="12"/><circle class="hv" cx="260" cy="45" r="12"/><circle class="hv" cx="260" cy="185" r="12"/>
+      <g class="hw"><line x1="420" y1="115" x2="420" y2="45"/><line x1="420" y1="115" x2="487" y2="93"/><line x1="420" y1="115" x2="461" y2="172"/><line x1="420" y1="115" x2="379" y2="172"/><line x1="420" y1="115" x2="353" y2="93"/><line x1="420" y1="45" x2="487" y2="93"/><line x1="487" y1="93" x2="461" y2="172"/><line x1="461" y1="172" x2="379" y2="172"/><line x1="379" y1="172" x2="353" y2="93"/><line x1="353" y1="93" x2="420" y2="45"/></g>
+      <circle class="hc" cx="420" cy="115" r="13" fill="#ef476f"/><circle class="hc" cx="420" cy="45" r="13" fill="#10a37f" style="animation-delay:.4s"/><circle class="hc" cx="487" cy="93" r="13" fill="#3b82f6" style="animation-delay:.8s"/><circle class="hc" cx="461" cy="172" r="13" fill="#10a37f" style="animation-delay:1.2s"/><circle class="hc" cx="379" cy="172" r="13" fill="#3b82f6" style="animation-delay:1.6s"/><circle class="hc" cx="353" cy="93" r="13" fill="#f4b400" style="animation-delay:2s"/>
+      <text class="hcap" x="160" y="222">every edge, once</text><text class="hcap" x="420" y="222">neighbors never match</text>
+    </svg>
+  </div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h3>Where to go</h3>
+  <div class="map">
+    <button class="go" data-go="euler"><b>Euler circuits</b><span>Notes, trace puzzles, build-a-graph, the Königsberg bridges<span class="only-b">, eulerizing</span>.</span></button>
+    <button class="go" data-go="euler-practice"><b>Euler practice</b><span>Type answers, tap vertices, trace paths. 10 points each.</span></button>
+    <button class="go" data-go="coloring"><b>Graph coloring</b><span>Notes, coloring puzzles, a map to color, a graph solver.</span></button>
+    <button class="go" data-go="coloring-practice"><b>Coloring practice</b><span>Color graphs, spot conflicts<span class="only-b">, order vertices for greedy</span>.</span></button>
+  </div>
+</div></div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.lede{font-size:17px;color:var(--soft);max-width:62ch;margin:0 0 20px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+.notes h3{margin-top:18px}.notes h3:first-of-type{margin-top:0}.notes ul,.notes ol{padding-left:20px;margin:6px 0}
+.key{background:color-mix(in srgb,#f4b400 32%,transparent);padding:0 4px;border-radius:4px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.lvtag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;margin-bottom:10px}.lvtag.a{background:var(--acc2);color:var(--paper)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.pill{font:600 14px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.pill[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.tool[hidden]{display:none}
+.rowb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.rowb .btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.stage{background:var(--bg);border:1px dashed var(--line);border-radius:12px}.stage svg{display:block;width:100%;height:auto;max-height:440px;touch-action:manipulation}
+.status{min-height:52px;margin:12px 0 8px;padding:10px 14px;border-radius:10px;background:var(--grid);font-weight:600}
+.status.win{background:color-mix(in srgb,var(--ok) 22%,transparent)}.status.bad{background:color-mix(in srgb,var(--no) 18%,transparent)}
+.status small{display:block;font-weight:400;font-size:14px;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctl label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.ctl input[type=checkbox]{width:20px;height:20px}
+.story{font-size:15px;color:var(--soft);margin:0 0 10px}
+.te{stroke:var(--edge);stroke-width:5;stroke-linecap:round;fill:none}.te.on{stroke:var(--acc)}.te.new{stroke-dasharray:100;animation:draw .45s ease-out both}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.tv{fill:var(--paper);stroke:var(--ink);stroke-width:3;cursor:pointer}.tv.start{stroke:var(--acc);stroke-width:6}.tv.cur{fill:var(--acc);stroke:var(--acc)}.tv.sel{stroke:var(--acc2);stroke-width:7}
+.vl{font:600 15px Lexend,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}.vl.inv{fill:#fff}.vl.dk{fill:#14213d}
+.badge circle{fill:var(--soft)}.badge.odd circle{fill:var(--acc)}.badge text,.tnum text{fill:#fff;font:600 11px Lexend,sans-serif;text-anchor:middle;pointer-events:none}
+.tnum circle{fill:var(--ink)}.tnum text{fill:var(--paper)}
+.dup{fill:none;stroke:var(--acc2);stroke-width:4;stroke-dasharray:7 6;stroke-linecap:round}.hit{stroke:transparent;stroke-width:24;fill:none;cursor:pointer}
+.ce{stroke:var(--edge);stroke-width:4}.ce.bad{stroke:var(--no);stroke-width:7;stroke-dasharray:10 7}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px var(--line);cursor:pointer}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.sw.er{background:var(--paper);color:var(--ink);font:600 12px Lexend,sans-serif}
+.log{font-size:14px;color:var(--soft);margin:8px 0 0;padding-left:20px;max-height:150px;overflow:auto}
+.river{fill:var(--water)}.landc{fill:var(--land);stroke:var(--ink);stroke-width:3;cursor:pointer}.landc.cur{fill:var(--acc)}.landc.start{stroke:var(--acc);stroke-width:6}
+.br{fill:none;stroke:#8a5a2b;stroke-width:7;stroke-linecap:round}.br.on{stroke:var(--acc)}
+.rg{stroke:var(--ink);stroke-width:3;cursor:pointer;stroke-linejoin:round}.rg.bad{stroke:var(--no);stroke-width:6}
+.rl{font:600 12px Lexend,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}.rl.dk{fill:#14213d}
+.dual line{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:4 4}.dual circle{fill:var(--ink)}
+</style>
+
+<section role="tabpanel" id="p-euler" aria-labelledby="t-euler" hidden><div class="band"><div class="wrap">
+  <h2>Euler paths and circuits</h2>
+  <p class="lede">Can you trace every edge of a graph exactly once without lifting your pencil? Euler showed in 1736 that you can answer that just by counting.</p>
+  <div class="grid2">
+    <article class="card notes">
+      <div class="only-a">
+        <span class="lvtag a">Level 0–2 notes</span>
+        <h3>Words to know</h3>
+        <ul>
+          <li><span class="key">Vertex</span>: a dot. <span class="key">Edge</span>: a line connecting two dots.</li>
+          <li><span class="key">Degree</span>: how many edges touch a vertex.</li>
+          <li><span class="key">Euler path</span>: a route that uses every edge exactly once.</li>
+          <li><span class="key">Euler circuit</span>: an Euler path that ends where it started.</li>
+          <li><span class="key">Connected</span>: the graph is all one piece.</li>
+        </ul>
+        <h3>The odd vertex rule</h3>
+        <p>For a connected graph, count the vertices with odd degree.</p>
+        <table><thead><tr><th>Odd vertices</th><th>You get</th><th>Start at</th></tr></thead><tbody>
+          <tr><td>0</td><td>Euler circuit</td><td>Anywhere</td></tr>
+          <tr><td>2</td><td>Euler path only</td><td>One odd vertex, end at the other</td></tr>
+          <tr><td>4 or more</td><td>Neither</td><td>Not possible</td></tr>
+        </tbody></table>
+        <p class="margin">Visit vertices as often as you want. Edges only once!</p>
+      </div>
+      <div class="only-b">
+        <span class="lvtag">Level 3–4 notes</span>
+        <h3>Why the rule works</h3>
+        <p>Each time a route passes <em>through</em> a vertex it uses one edge in and one edge out, so middle stops use edges in pairs and stay even. Only the start and finish can be odd. If they're the same vertex, nothing is odd.</p>
+        <h3>Handshake lemma</h3>
+        <p>Every edge adds 1 to the degree of both ends, so <span class="key">sum of degrees = 2 × edges</span>. The sum is even, so the number of odd vertices is always even. You never see exactly 1 or 3.</p>
+        <h3>Fleury's algorithm</h3>
+        <p>Start at an odd vertex (or anywhere if all are even). At each step, <span class="key">don't cross a bridge</span> unless it's your only option. A bridge is an edge whose removal cuts off edges you still need.</p>
+        <h3>Eulerizing</h3>
+        <p>Real routes (mail, snowplows, street sweepers) often have odd vertices. Fix them by <span class="key">duplicating existing edges</span>. Each duplicate fixes at most 2 odd vertices, so you need at least (odd vertices) ÷ 2.</p>
+      </div>
+    </article>
+    <div class="card">
+      <div class="pills" role="group" aria-label="Choose a tool">
+        <button class="pill" data-tool="trace" aria-pressed="true">Trace it</button>
+        <button class="pill" data-tool="build" aria-pressed="false">Build a graph</button>
+        <button class="pill" data-tool="kb" aria-pressed="false">Königsberg</button>
+        <button class="pill only-b" data-tool="eul" aria-pressed="false">Eulerize</button>
+      </div>
+
+      <div class="tool" data-t="trace">
+        <h3>Trace it</h3>
+        <p class="story">Tap a vertex to start, then tap neighbors to walk the edges. Numbers show your order.</p>
+        <div class="rowb" id="tPick"></div>
+        <div class="stage"><svg id="tSvg" viewBox="0 0 320 270" role="group" aria-label="Graph to trace"></svg></div>
+        <div class="status" id="tMsg" aria-live="polite">Tap any vertex to start.</div>
+        <div class="ctl"><button class="btn" id="tUndo">Undo</button><button class="btn" id="tReset">Reset</button><button class="btn pri" id="tWatch">Watch a solution</button><label><input type="checkbox" id="tDeg"> Show degrees</label></div>
+      </div>
+
+      <div class="tool" data-t="build" hidden>
+        <h3>Build a graph</h3>
+        <p class="story">Tap one vertex, then another, to add an edge between them. Tap the same pair again to remove it. The verdict updates live.</p>
+        <div class="stage"><svg id="bSvg" viewBox="0 0 320 270" role="group" aria-label="Graph builder"></svg></div>
+        <div class="status" id="bMsg" aria-live="polite"></div>
+        <div class="ctl"><button class="btn" id="bClear">Clear</button><button class="btn" id="bRand">Random graph</button></div>
+        <p class="margin">Challenge: make a graph with an Euler path from A to D but no circuit.</p>
+      </div>
+
+      <div class="tool" data-t="kb" hidden>
+        <h3>The bridges of Königsberg</h3>
+        <p class="story">The city of Königsberg had 4 land areas and 7 bridges. People wondered if you could walk across every bridge exactly once. Tap a land area to start, then tap bridges to cross them.</p>
+        <div class="stage"><svg id="kSvg" viewBox="0 0 320 280" role="group" aria-label="Königsberg bridges"></svg></div>
+        <div class="status" id="kMsg" aria-live="polite">Tap a land area to start.</div>
+        <div class="ctl"><button class="btn" id="kReset">Reset</button><label><input type="checkbox" id="kDeg"> Count bridges per land</label><label><input type="checkbox" id="kExtra"> Build an 8th bridge</label></div>
+      </div>
+
+      <div class="tool" data-t="eul" hidden>
+        <h3>Eulerize the neighborhood</h3>
+        <p class="story">A mail carrier must walk every street in this 2 × 2 block neighborhood and end where they started. Odd corners (pink badges) make that impossible. Tap a street to have them walk it twice. Get every corner even with as few repeats as you can.</p>
+        <div class="stage"><svg id="eSvg" viewBox="0 0 320 260" role="group" aria-label="Street grid to eulerize"></svg></div>
+        <div class="status" id="eMsg" aria-live="polite"></div>
+        <div class="ctl"><button class="btn" id="eReset">Reset streets</button></div>
+      </div>
+    </div>
+  </div>
+</div></div></section>
+
+<style>
+.qwrap{max-width:780px}
+.qcard{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:clamp(16px,2.6vw,26px);box-shadow:6px 6px 0 var(--acc2)}
+.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:14px;color:var(--soft);font-weight:600}
+.bar{height:8px;border-radius:9px;background:var(--grid);margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2);transition:width .3s}
+.qtype{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:2px solid var(--ink)}
+.qq{font-size:18px;font-weight:600;margin:10px 0 14px}
+.qsvg{width:100%;max-width:360px;display:block;margin:4px auto 10px;touch-action:manipulation}.qsvg line{stroke:var(--edge);stroke-width:3;stroke-linecap:round}.qsvg line.qon{stroke:var(--acc)}.qsvg line.qbad{stroke:var(--no);stroke-width:5;stroke-dasharray:6 5}
+.qsvg .vx{fill:var(--paper);stroke:var(--ink);stroke-width:2.5}.qsvg.live .vx{cursor:pointer}.qsvg .vx.sel{stroke:var(--acc2);stroke-width:6}.qsvg .vx.cur{fill:var(--acc);stroke:var(--acc)}.qsvg .vx.start{stroke:var(--acc);stroke-width:5}
+.qsvg .vl{font-size:12px}.qsvg .tnum text,.qsvg .badge text{font-size:9px}
+.ch{display:grid;gap:8px}.ch button{text-align:left;font:16px Lexend,sans-serif;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ch.tf{grid-template-columns:1fr 1fr}.ch.tf button{text-align:center;font-weight:600}
+.ch button:hover:not(:disabled){border-color:var(--ink)}.ch button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--paper))}.ch button.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--paper))}.ch button:disabled{cursor:default;color:var(--ink)}
+.numrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.numrow input{font:600 20px Lexend,sans-serif;width:120px;min-height:48px;padding:6px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.qtools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+.fb{margin:14px 0 0;font-size:16px}.fb b{display:block}.fb.yes b{color:var(--ok)}.fb.nope b{color:var(--no)}
+.qnav{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.pop{animation:pop2 .35s ease}@keyframes pop2{50%{transform:scale(1.02)}}
+.done{text-align:center}.done .big{font-size:clamp(40px,7vw,56px);font-weight:700;line-height:1}
+</style>
+<section role="tabpanel" id="p-euler-practice" aria-labelledby="t-euler-practice" hidden><div class="band"><div class="wrap qwrap">
+  <h2>Euler practice</h2>
+  <p class="lede"><span class="only-a">Level 0–2 set.</span><span class="only-b">Level 3–4 set.</span> Mixed question types. 10 points when you get it right without using "Show me" (multiple choice and true or false count your first pick only).</p>
+  <div id="qEu"></div>
+</div></div></section>
+
+<section role="tabpanel" id="p-coloring" aria-labelledby="t-coloring" hidden><div class="band"><div class="wrap">
+  <h2>Graph coloring</h2>
+  <p class="lede">Give every vertex a color so no two connected vertices match. The puzzle: use as few colors as possible.</p>
+  <div class="grid2">
+    <article class="card notes">
+      <div class="only-a">
+        <span class="lvtag a">Level 0–2 notes</span>
+        <h3>The one rule</h3>
+        <p>If two vertices share an edge, they need <span class="key">different colors</span>. Vertices that aren't connected can match.</p>
+        <h3>Chromatic number</h3>
+        <p>The <span class="key">chromatic number</span> is the fewest colors that work. A triangle needs 3. A square loop needs only 2.</p>
+        <h3>Why anyone cares</h3>
+        <ul>
+          <li><b>Scheduling:</b> classes are vertices, an edge means they share a student, colors are exam time slots.</li>
+          <li><b>Maps:</b> regions that share a border get different colors. Each region becomes a vertex.</li>
+          <li><b>Clubs:</b> clubs that share members can't meet the same day.</li>
+        </ul>
+        <h3>Strategy</h3>
+        <p>Start with the vertex that has the most edges. Look for triangles: three vertices all connected force 3 colors.</p>
+      </div>
+      <div class="only-b">
+        <span class="lvtag">Level 3–4 notes</span>
+        <h3>Bounds on χ(G)</h3>
+        <ul>
+          <li><b>Lower:</b> a clique of size k (k vertices all connected) means χ ≥ k. An odd cycle forces χ ≥ 3.</li>
+          <li><b>Upper:</b> with max degree Δ, χ ≤ Δ + 1. Greedy coloring always achieves this.</li>
+          <li><b>Complete graph:</b> χ(Kₙ) = n.</li>
+        </ul>
+        <h3>Two colors</h3>
+        <p>A graph is 2-colorable (bipartite) exactly when it has <span class="key">no odd cycles</span>.</p>
+        <h3>Welsh–Powell (greedy)</h3>
+        <ol><li>List vertices from highest degree to lowest.</li><li>Give each one the lowest-numbered color its neighbors aren't using.</li></ol>
+        <p>Fast, often good, not always optimal. Vertex order matters.</p>
+        <h3>Four Color Theorem</h3>
+        <p>Any map on a flat plane can be colored with at most 4 colors. Appel and Haken proved it in 1976 using heavy computer checking.</p>
+      </div>
+    </article>
+    <div class="card">
+      <div class="pills" role="group" aria-label="Choose a tool">
+        <button class="pill" data-tool="color" aria-pressed="true">Color it</button>
+        <button class="pill" data-tool="mapc" aria-pressed="false">Color a map</button>
+        <button class="pill" data-tool="solve" aria-pressed="false">Build and solve</button>
+      </div>
+
+      <div class="tool" data-t="color">
+        <h3>Color it</h3>
+        <p class="story" id="cStory"></p>
+        <div class="rowb" id="cPick"></div>
+        <div class="ctl" id="cPal" role="group" aria-label="Pick a color" style="margin-bottom:10px"></div>
+        <div class="stage"><svg id="cSvg" viewBox="0 0 320 270" role="group" aria-label="Graph to color"></svg></div>
+        <div class="status" id="cMsg" aria-live="polite"></div>
+        <div class="ctl"><button class="btn" id="cClear">Clear colors</button><button class="btn pri" id="cGreedy">Watch greedy coloring</button></div>
+        <ol class="log" id="cLog"></ol>
+      </div>
+
+      <div class="tool" data-t="mapc" hidden>
+        <h3>Color the map of Graphia</h3>
+        <p class="story">Pick a color, then tap regions. Regions that share a border must be different. Turn on "Show the graph" to see how a map becomes a graph.</p>
+        <div class="ctl" id="mPal" role="group" aria-label="Pick a color" style="margin-bottom:10px"></div>
+        <div class="stage"><svg id="mSvg" viewBox="0 0 320 260" role="group" aria-label="Map of Graphia"></svg></div>
+        <div class="status" id="mMsg" aria-live="polite"></div>
+        <div class="ctl"><button class="btn" id="mClear">Clear map</button><label><input type="checkbox" id="mDual"> Show the graph</label></div>
+      </div>
+
+      <div class="tool" data-t="solve" hidden>
+        <h3>Build and solve</h3>
+        <p class="story">Tap two vertices to add or remove an edge. Then tap Solve to color it with the fewest colors possible.</p>
+        <div class="stage"><svg id="sSvg" viewBox="0 0 320 270" role="group" aria-label="Graph builder for coloring"></svg></div>
+        <div class="status" id="sMsg" aria-live="polite"></div>
+        <div class="ctl"><button class="btn pri" id="sSolve">Solve</button><button class="btn" id="sClear">Clear</button><button class="btn" id="sRand">Random graph</button></div>
+        <p class="margin">Challenge: build a graph that needs 4 colors without 4 vertices all connected to each other.</p>
+      </div>
+    </div>
+  </div>
+</div></div></section>
+
+<section role="tabpanel" id="p-coloring-practice" aria-labelledby="t-coloring-practice" hidden><div class="band"><div class="wrap qwrap">
+  <h2>Coloring practice</h2>
+  <p class="lede"><span class="only-a">Level 0–2 set.</span><span class="only-b">Level 3–4 set.</span> Mixed question types. 10 points when you get it right without using "Show me" (multiple choice and true or false count your first pick only).</p>
+  <div id="qCo"></div>
+</div></div></section>
+
+<style>
+footer{border-top:2px solid var(--ink);background:var(--paper)}footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft)}
+</style>
+<footer class="band"><div class="wrap">
+  <p style="margin:0">Points and level save in this browser only. No account, nothing sent anywhere.</p>
+  <button class="btn" id="resetPts">Reset my points</button>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const PAL=['#ef476f','#f4b400','#10a37f','#3b82f6','#8b5cf6'],PALN=['Pink','Yellow','Green','Blue','Purple'];
+const pent=(cx,cy,r,n=5)=>Array.from({length:n},(_,i)=>{const d=-90+i*360/n;return[Math.round(cx+r*Math.cos(d*Math.PI/180)),Math.round(cy+r*Math.sin(d*Math.PI/180))]});
+const deg=(G,k,extra=[])=>G.e.filter(([a,b])=>a===k||b===k).length+extra.filter(([a,b])=>a===k||b===k).length;
+const nbrs=(G,k)=>G.e.filter(([a,b])=>a===k||b===k).map(([a,b])=>a===k?b:a);
+let LV=document.documentElement.dataset.lv==='b'?'b':'a';
+let pts=store.get('gt-pts',{a:0,b:0});
+
+/* ---------- solver ---------- */
+function chroma(V,E){const adj={};V.forEach(v=>adj[v]=[]);E.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a)});
+ const order=V.slice().sort((a,b)=>adj[b].length-adj[a].length);
+ for(let k=1;k<=V.length;k++){const c={};const bt=i=>{if(i===order.length)return true;const v=order[i];for(let x=0;x<k;x++){if(adj[v].every(u=>c[u]!==x)){c[v]=x;if(bt(i+1))return true;delete c[v]}}return false};if(bt(0))return{k,c}}
+ return{k:0,c:{}}}
+function clique(V,E){const has=(a,b)=>E.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));let best=V.length?1:0;
+ for(let m=1;m<1<<V.length;m++){const s=V.filter((_,i)=>m>>i&1);if(s.length<=best)continue;if(s.every((a,i)=>s.slice(i+1).every(b=>has(a,b))))best=s.length}return best}
+
+/* ---------- palette ---------- */
+function palette(el){let b=0;const r=()=>{el.innerHTML=PAL.map((c,k)=>`<button class="sw" data-b="${k}" aria-label="${PALN[k]}" aria-pressed="${k===b}" style="background:${c}"></button>`).join('')+`<button class="sw er" data-b="-1" aria-label="Eraser" aria-pressed="${b===-1}">Erase</button>`;
+ el.querySelectorAll('.sw').forEach(x=>x.onclick=()=>{b=+x.dataset.b;r()})};r();return{get:()=>b}}
+
+/* ---------- small graphs ---------- */
+const P5=pent(100,78,58);
+const M={
+ star:{v:{A:[40,35],B:[160,35],C:[100,78],D:[40,122],E:[160,122]},e:[['A','C'],['B','C'],['C','D'],['C','E'],['A','B']]},
+ sq:{v:{A:[50,30],B:[150,30],C:[150,120],D:[50,120]},e:[['A','B'],['B','C'],['C','D'],['D','A']]},
+ tri:{v:{A:[100,25],B:[160,125],C:[40,125]},e:[['A','B'],['B','C'],['C','A']]},
+ path3:{v:{A:[40,75],B:[100,75],C:[160,75]},e:[['A','B'],['B','C']]},
+ bridge:{v:{A:[25,35],B:[25,115],C:[80,75],D:[120,75],E:[175,35],F:[175,115]},e:[['A','B'],['B','C'],['C','A'],['C','D'],['D','E'],['E','F'],['F','D']]},
+ twotri:{v:{A:[50,30],B:[85,120],C:[15,120],D:[150,30],E:[185,120],F:[115,120]},e:[['A','B'],['B','C'],['C','A'],['D','E'],['E','F'],['F','D']]},
+ house:{v:{A:[55,132],B:[145,132],C:[145,72],D:[55,72],E:[100,20]},e:[['A','B'],['B','C'],['C','D'],['D','A'],['D','E'],['E','C'],['A','C'],['B','D']]},
+ bow:{v:{A:[30,28],B:[30,122],C:[100,75],D:[170,28],E:[170,122]},e:[['A','B'],['B','C'],['C','A'],['C','D'],['D','E'],['E','C']]},
+ clubs:{v:{A:[36,33],B:[120,22],C:[84,83],D:[162,77],E:[36,124],F:[132,129]},e:[['A','B'],['A','C'],['B','C'],['B','D'],['C','D'],['C','E'],['C','F'],['D','F'],['E','F']]},
+ k5:{v:{A:P5[0],B:P5[1],C:P5[2],D:P5[3],E:P5[4]},e:[['A','B'],['A','C'],['A','D'],['A','E'],['B','C'],['B','D'],['B','E'],['C','D'],['C','E'],['D','E']]},
+ c5:{v:{A:P5[0],B:P5[1],C:P5[2],D:P5[3],E:P5[4]},e:[['A','B'],['B','C'],['C','D'],['D','E'],['E','A']]},
+ w5:{v:{H:[100,82],A:P5[0],B:P5[1],C:P5[2],D:P5[3],E:P5[4]},e:[['A','B'],['B','C'],['C','D'],['D','E'],['E','A'],['H','A'],['H','B'],['H','C'],['H','D'],['H','E']]},
+ starL:{v:{C:[100,80],A:P5[0],B:P5[1],D:P5[2],E:P5[3],F:P5[4]},e:[['C','A'],['C','B'],['C','D'],['C','E'],['C','F']]}
+};
+M.sqd={v:M.sq.v,e:[...M.sq.e,['A','C']]};M.k4={v:M.sq.v,e:[...M.sq.e,['A','C'],['B','D']]};
+function qg(G,o={}){let s=`<svg viewBox="0 0 200 150" class="qsvg${o.live?' live':''}" role="group" aria-label="Graph with vertices ${Object.keys(G.v).join(', ')}">`;const col=o.col||{};
+ G.e.forEach(([a,b],k)=>{const[x1,y1]=G.v[a],[x2,y2]=G.v[b],on=o.used&&o.used[k]>=0,bad=o.bad&&col[a]!=null&&col[a]===col[b];s+=`<line class="${on?'qon':''}${bad?' qbad':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+ if(o.used)G.e.forEach(([a,b],k)=>{if(o.used[k]<0)return;const[x1,y1]=G.v[a],[x2,y2]=G.v[b],mx=x1+(x2-x1)*.42,my=y1+(y2-y1)*.42;s+=`<g class="tnum"><circle cx="${mx}" cy="${my}" r="7"/><text x="${mx}" y="${my+3}">${o.used[k]+1}</text></g>`});
+ const cur=o.trail&&o.trail[o.trail.length-1];
+ for(const k in G.v){const[x,y]=G.v[k],c=col[k],cls=['vx',o.sel&&o.sel.has(k)?'sel':'',cur===k?'cur':'',o.trail&&o.trail[0]===k?'start':''].join(' ');
+  s+=`<circle class="${cls}" ${o.live?`data-v="${k}" tabindex="0" role="button" aria-label="Vertex ${k}"`:''} cx="${x}" cy="${y}" r="13" style="${c!=null?'fill:'+PAL[c]:''}"/><text class="vl${c!=null?' dk':cur===k?' inv':''}" x="${x}" y="${y+4}">${k}</text>`;
+  if(o.seq&&o.seq.includes(k))s+=`<g class="badge"><circle cx="${x+13}" cy="${y-13}" r="8"/><text x="${x+13}" y="${y-10}">${o.seq.indexOf(k)+1}</text></g>`}
+ return s+'</svg>'}
+
+/* ---------- question bank ---------- */
+const CEN=['Euler circuit','Euler path (not a circuit)','Neither'];
+const TF=['True','False'];
+const QS=[
+ {t:'eu',lv:'a',ty:'num',g:'star',q:'What is the degree of vertex C?',a:4,why:'C touches 4 edges: C–A, C–B, C–D and C–E.'},
+ {t:'eu',lv:'a',ty:'mc',g:'sqd',q:'Does this graph have an Euler circuit, an Euler path, or neither?',ch:CEN,a:1,why:'A and C have degree 3. Exactly two odd vertices means an Euler path from A to C (or the reverse).'},
+ {t:'eu',lv:'a',ty:'tap',g:'sqd',q:'Tap every vertex with an odd degree, then check.',a:['A','C'],why:'A and C each touch 3 edges. B and D touch 2.'},
+ {t:'eu',lv:'a',ty:'trace',g:'sqd',need:'path',sol:'ABCDAC',q:'Trace an Euler path. Tap a starting vertex, then walk every edge once.',why:'Start at an odd vertex (A or C). One answer: A, B, C, D, A, C.'},
+ {t:'eu',lv:'a',ty:'tf',q:'True or false: an Euler path can pass through the same vertex more than once.',ch:TF,a:0,why:'True. Only edges are limited to once. Vertices can be revisited.'},
+ {t:'eu',lv:'a',ty:'mc',g:'k4',q:'Does this graph have an Euler circuit, an Euler path, or neither?',ch:CEN,a:2,why:'All four vertices have degree 3. Four odd vertices is too many.'},
+ {t:'eu',lv:'a',ty:'mc',q:'A graph has an Euler path but no Euler circuit. Where should you start?',ch:['Any vertex','At one of the two odd vertices','At the vertex with the most edges','At an even vertex'],a:1,why:'Start at one odd vertex and you will finish at the other one.'},
+ {t:'eu',lv:'a',ty:'trace',g:'bow',need:'circuit',sol:'ABCDECA',q:'Trace an Euler circuit. You have to end where you started.',why:'Every vertex is even, so start anywhere. One answer: A, B, C, D, E, C, A.'},
+ {t:'eu',lv:'a',ty:'num',g:'star',q:'How many vertices in this graph have an odd degree?',a:2,why:'D and E have degree 1. A and B have 2, and C has 4.'},
+ {t:'eu',lv:'a',ty:'tf',q:'True or false: if a connected graph has all even vertices, you can start an Euler circuit at any vertex.',ch:TF,a:0,why:'True. With zero odd vertices, any starting point works.'},
+ {t:'eu',lv:'b',ty:'tf',q:'True or false: a graph can have exactly 3 vertices with odd degree.',ch:TF,a:1,why:'False. Sum of degrees = 2 × edges is even, so the count of odd vertices must be even.'},
+ {t:'eu',lv:'b',ty:'num',q:'The degrees in a graph add up to 24. How many edges does it have?',a:12,why:'Handshake lemma: 24 ÷ 2 = 12.'},
+ {t:'eu',lv:'b',ty:'num',q:'A graph has 10 vertices, and every vertex has degree 3. How many edges?',a:15,why:'Sum of degrees = 10 × 3 = 30, and 30 ÷ 2 = 15.'},
+ {t:'eu',lv:'b',ty:'num',q:'A connected graph has 6 odd vertices. What is the fewest number of edges you might need to duplicate to eulerize it?',a:3,why:'Each duplicate changes 2 degrees, so it fixes at most 2 odd vertices. 6 ÷ 2 = 3.'},
+ {t:'eu',lv:'b',ty:'mc',g:'bridge',q:'You must trace this graph starting at C. Using Fleury\'s algorithm, which edge should you NOT take first?',ch:['C–A','C–B','C–D','All are safe'],a:2,why:'C–D is a bridge. Cross it first and you can never get back to finish the A, B triangle.'},
+ {t:'eu',lv:'b',ty:'trace',g:'bridge',need:'path',sol:'CABCDEFD',q:'Trace an Euler path through this graph. Watch out for the bridge.',why:'Start at C or D (the odd vertices). Finish one triangle before crossing: C, A, B, C, D, E, F, D.'},
+ {t:'eu',lv:'b',ty:'tap',g:'house',q:'Tap every odd vertex in this "house" graph.',a:['A','B'],why:'A and B have degree 3. C and D have 4, E has 2.'},
+ {t:'eu',lv:'b',ty:'mc',g:'twotri',q:'Every vertex here has degree 2. Does the graph have an Euler circuit?',ch:['Yes, all degrees are even','No, the graph is not connected','No, it has too many vertices','Yes, two of them count as one'],a:1,why:'The even-degree rule needs a connected graph. You can\'t jump between the triangles.'},
+ {t:'eu',lv:'b',ty:'trace',g:'k5',need:'circuit',sol:'ABCDEACEBDA',q:'Trace an Euler circuit through K₅ (10 edges).',why:'Every degree is 4. One answer: A, B, C, D, E, A, C, E, B, D, A.'},
+ {t:'eu',lv:'b',ty:'mc',q:'A snowplow must clear every street once and return to the garage. Which idea models this?',ch:['Euler circuit','Hamilton circuit','Graph coloring','Shortest path'],a:0,why:'Every street (edge) once and back to the start is an Euler circuit. Hamilton circuits visit every vertex once.'},
+ {t:'co',lv:'a',ty:'mc',q:'What is the rule for a proper graph coloring?',ch:['Every vertex gets its own color','Connected vertices must get different colors','Use exactly 3 colors','Edges must be colored too'],a:1,why:'Only vertices that share an edge have to differ.'},
+ {t:'co',lv:'a',ty:'color',g:'sq',k:2,q:'Color this graph using only 2 colors.',why:'Opposite corners match: A and C one color, B and D the other.'},
+ {t:'co',lv:'a',ty:'num',g:'tri',q:'What is the fewest number of colors that works for this graph?',a:3,why:'All three vertices touch each other, so each needs its own color.'},
+ {t:'co',lv:'a',ty:'tf',g:'path3',col:{A:0,B:0,C:2},q:'True or false: this coloring is valid.',ch:TF,a:1,why:'False. A and B share an edge and are both pink.'},
+ {t:'co',lv:'a',ty:'tf',g:'sq',col:{A:0,B:2,C:0,D:2},q:'True or false: this coloring is valid.',ch:TF,a:0,why:'True. A and C match, but they aren\'t connected.'},
+ {t:'co',lv:'a',ty:'mc',q:'Vertices are classes. An edge means two classes share a student. What does each color stand for?',ch:['A teacher','An exam time slot','A classroom','A student'],a:1,why:'Classes that share a student can\'t test at the same time.'},
+ {t:'co',lv:'a',ty:'color',g:'starL',k:2,q:'Color this graph with the fewest colors possible (2).',why:'C gets one color. The outer vertices don\'t touch each other, so they share a second.'},
+ {t:'co',lv:'a',ty:'color',g:'clubs',k:3,q:'Six clubs, edges mean shared members. Color it with 3 colors (3 meeting days).',why:'A, B, C form a triangle, so 3 is needed. One answer: C pink, B yellow, D green, A green, F yellow, E green.'},
+ {t:'co',lv:'a',ty:'tap',g:'house',col:{A:0,B:2,C:1,D:3,E:1},q:'One edge breaks the rule. Tap the two vertices on that edge.',a:['C','E'],why:'C and E are connected and both yellow.'},
+ {t:'co',lv:'a',ty:'num',g:'starL',q:'What is the chromatic number of this graph?',a:2,why:'Center gets one color, all the outer vertices share another.'},
+ {t:'co',lv:'b',ty:'num',g:'k5',q:'What is χ(K₅)?',a:5,why:'Every vertex touches every other one. χ(Kₙ) = n.'},
+ {t:'co',lv:'b',ty:'color',g:'c5',k:3,q:'Color this 5-cycle with as few colors as possible (3).',why:'An odd cycle can\'t alternate 2 colors all the way around. One answer: A, C pink; B, D green; E yellow.'},
+ {t:'co',lv:'b',ty:'color',g:'w5',k:4,q:'Color this wheel with the fewest colors possible (4).',why:'The rim is an odd cycle (3 colors) and the hub touches all of it, so it needs a 4th.'},
+ {t:'co',lv:'b',ty:'mc',q:'A graph contains 4 vertices all connected to each other. What do you know about χ(G)?',ch:['χ = 4 exactly','χ ≥ 4','χ ≤ 4','Nothing yet'],a:1,why:'That K₄ alone needs 4 colors. The rest of the graph could push it higher.'},
+ {t:'co',lv:'b',ty:'num',q:'The highest degree in a graph is 3. Greedy coloring guarantees at most how many colors?',a:4,why:'χ ≤ Δ + 1 = 4. A vertex has at most 3 neighbors, so a 4th color is always free.'},
+ {t:'co',lv:'b',ty:'seq',g:'house',q:'Welsh–Powell step 1: tap every vertex in order from highest degree to lowest.',why:'Degrees: C and D have 4, A and B have 3, E has 2. Ties can go in either order.'},
+ {t:'co',lv:'b',ty:'mc',q:'What does the Four Color Theorem say?',ch:['Every graph needs exactly 4 colors','Any flat map can be colored with at most 4 colors','No graph needs more than 4 colors','Four-color graphs have Euler circuits'],a:1,why:'It\'s about planar graphs (maps). K₅ isn\'t planar, which is why it can need 5.'},
+ {t:'co',lv:'b',ty:'mc',q:'A graph can be colored with just 2 colors exactly when it has no...',ch:['vertices of degree 3','odd cycles','even cycles','bridges'],a:1,why:'Odd cycles force a third color. With none, the graph is bipartite.'},
+ {t:'co',lv:'b',ty:'num',q:'A wheel has a hub and 6 rim vertices. What is its chromatic number?',a:3,why:'The 6-cycle rim alternates 2 colors, and the hub takes a 3rd.'},
+ {t:'co',lv:'b',ty:'tf',q:'True or false: greedy coloring always finds the chromatic number.',ch:TF,a:1,why:'False. Greedy can use extra colors depending on vertex order. It only guarantees Δ + 1.'}
+];
+const TYN={mc:'Pick one',tf:'True or false',num:'Type a number',tap:'Tap the graph',color:'Color it',trace:'Trace it',seq:'Tap in order'};
+
+/* ---------- quiz engine ---------- */
+function renderPts(){$('#ptsChip').textContent=`${pts[LV]} pts`}
+function Quiz(topic,root){
+ let pool=[],i=0,right=0,streak=0,st,q,tok=0;
+ function start(){tok++;pool=shuffle(QS.filter(x=>x.t===topic&&x.lv===LV));i=0;right=0;streak=0;show()}
+ const el=s=>root.querySelector(s);
+ function show(){tok++;
+  if(i>=pool.length){const pc=right/pool.length;
+   root.innerHTML=`<div class="qcard done"><div class="big">${right} / ${pool.length}</div><p class="qq">${pc===1?'Perfect round!':pc>=.75?'Solid. You\'ve got this.':pc>=.5?'Getting there. Reread the notes and go again.':'Good start. Try the tools tab, then another round.'}</p><button class="btn pri" data-again>Go again (new order)</button></div>`;
+   el('[data-again]').onclick=start;return}
+  q=pool[i];st={done:false,first:true,sel:new Set(),col:{},trail:[],used:q.g?M[q.g].e.map(()=>-1):[],step:0,seq:[]};
+  root.innerHTML=`<div class="qcard"><div class="qtop"><span>Question ${i+1} of ${pool.length}</span><span data-sc></span></div><div class="bar"><i style="width:${i/pool.length*100}%"></i></div><span class="qtype">${TYN[q.ty]}</span><p class="qq">${esc(q.q)}</p><div data-body></div><div class="fb" aria-live="polite"></div><div class="qnav"><button class="btn" data-show hidden>Show me</button><button class="btn pri" data-next hidden>${i+1<pool.length?'Next question':'See my score'}</button></div></div>`;
+  sc();el('[data-next]').onclick=()=>{i++;show();root.scrollIntoView({block:'nearest'})};el('[data-show]').onclick=showMe;body()}
+ function sc(){el('[data-sc]').textContent=`Right: ${right} · Streak: ${streak}`}
+ function gsvg(live){el('[data-g]').innerHTML=qg(M[q.g],{live,col:q.ty==='color'?st.col:q.col,bad:q.ty==='color',sel:st.sel,used:q.ty==='trace'?st.used:null,trail:q.ty==='trace'?st.trail:null,seq:q.ty==='seq'?st.seq:null})}
+ function body(){const b=el('[data-body]');
+  if(q.ty==='mc'||q.ty==='tf'){b.innerHTML=(q.g?qg(M[q.g],{col:q.col}):'')+`<div class="ch${q.ty==='tf'?' tf':''}">${q.ch.map((c,k)=>`<button data-k="${k}">${esc(c)}</button>`).join('')}</div>`;
+   b.querySelectorAll('.ch button').forEach(x=>x.onclick=()=>{if(st.done)return;const k=+x.dataset.k,bs=b.querySelectorAll('.ch button');bs.forEach(y=>y.disabled=true);bs[q.a].classList.add('right');if(k!==q.a)bs[k].classList.add('wrong');finish(k===q.a,true)});return}
+  if(q.ty==='num'){b.innerHTML=(q.g?qg(M[q.g],{}):'')+`<form class="numrow"><label for="n${topic}" style="position:absolute;left:-9999px">Your answer</label><input id="n${topic}" type="number" inputmode="numeric" autocomplete="off"><button class="btn pri">Check</button></form>`;
+   b.querySelector('form').onsubmit=e=>{e.preventDefault();if(st.done)return;const v=b.querySelector('input').value.trim();if(v==='')return;Number(v)===q.a?finish(true):miss(`${esc(v)} isn't it. Try again, or tap Show me.`)};return}
+  b.innerHTML=`<div data-g></div><div class="qtools"></div>`;gsvg(true);const tools=el('.qtools'),g=el('[data-g]');
+  if(q.ty==='color'){const pe=document.createElement('div');pe.className='ctl';pe.style.justifyContent='center';tools.before(pe);const pal=palette(pe);
+   tools.innerHTML=`<button class="btn pri" data-chk>Check</button><button class="btn" data-clr>Clear</button>`;
+   g.onclick=e=>{const t=e.target.closest('[data-v]');if(!t||st.done)return;const p=pal.get();if(p<0)delete st.col[t.dataset.v];else st.col[t.dataset.v]=p;gsvg(true)};
+   el('[data-clr]').onclick=()=>{if(st.done)return;st.col={};gsvg(true)};
+   el('[data-chk]').onclick=()=>{if(st.done)return;const G=M[q.g],n=Object.keys(G.v).length,c=Object.keys(st.col).length,bad=G.e.filter(([a,b])=>st.col[a]===st.col[b]&&st.col[a]!=null).length,u=new Set(Object.values(st.col)).size;
+    if(c<n)miss(`${n-c} vertex${n-c>1?'es are':' is'} still uncolored.`,false);else if(bad)miss(`${bad} edge${bad>1?'s connect':' connects'} matching colors (red dashed).`);else if(u>q.k)miss(`Valid, but that's ${u} colors. Use ${q.k}.`);else finish(true)}}
+  if(q.ty==='tap'){tools.innerHTML=`<button class="btn pri" data-chk>Check</button>`;
+   g.onclick=e=>{const t=e.target.closest('[data-v]');if(!t||st.done)return;const v=t.dataset.v;st.sel.has(v)?st.sel.delete(v):st.sel.add(v);gsvg(true)};
+   el('[data-chk]').onclick=()=>{if(st.done)return;const ok=st.sel.size===q.a.length&&q.a.every(x=>st.sel.has(x));if(ok)finish(true);else if(!st.sel.size)miss('Tap some vertices first.',false);else miss('Not quite the right set. Adjust and check again.')}}
+  if(q.ty==='trace'){tools.innerHTML=`<button class="btn" data-undo>Undo</button><button class="btn" data-rst>Start over</button>`;
+   g.onclick=e=>{const t=e.target.closest('[data-v]');if(t&&!st.done)tmove(t.dataset.v)};
+   el('[data-undo]').onclick=()=>{if(st.done||!st.trail.length)return;if(st.trail.length>1){const k=st.used.indexOf(st.step-1);st.used[k]=-1;st.step--}st.trail.pop();gsvg(true)};
+   el('[data-rst]').onclick=()=>{if(st.done)return;st.trail=[];st.used=st.used.map(()=>-1);st.step=0;gsvg(true);fb('','')}}
+  if(q.ty==='seq'){tools.innerHTML=`<button class="btn" data-rst>Start over</button>`;
+   g.onclick=e=>{const t=e.target.closest('[data-v]');if(!t||st.done)return;const v=t.dataset.v;if(st.seq.includes(v))return;st.seq.push(v);gsvg(true);
+    if(st.seq.length===Object.keys(M[q.g].v).length){const G=M[q.g],ok=st.seq.every((x,j)=>j===0||deg(G,st.seq[j-1])>=deg(G,x));ok?finish(true):miss('Some vertex comes before one with a higher degree. Start over and try again.')}};
+   el('[data-rst]').onclick=()=>{if(st.done)return;st.seq=[];gsvg(true);fb('','')}}
+  g.onkeydown=e=>{const t=e.target.closest('[data-v]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const v=t.dataset.v;t.dispatchEvent(new MouseEvent('click',{bubbles:true}));g.querySelector(`[data-v="${v}"]`)?.focus()}}}
+ function tmove(v){const G=M[q.g];if(!st.trail.length){st.trail=[v];gsvg(true);return}
+  const c=st.trail[st.trail.length-1],k=G.e.findIndex(([a,b],j)=>st.used[j]<0&&((a===c&&b===v)||(a===v&&b===c)));
+  if(k<0){fb('nope',`<b>No unused edge from ${c} to ${v}.</b>`);return}
+  st.used[k]=st.step++;st.trail.push(v);gsvg(true);fb('','');
+  const left=st.used.filter(x=>x<0).length;
+  if(!left){const circ=st.trail[0]===v;if(q.need==='circuit'&&!circ)miss('You used every edge, but ended somewhere new. That\'s a path. A circuit has to return to the start.');else finish(true);return}
+  if(!G.e.some(([a,b],j)=>st.used[j]<0&&(a===v||b===v)))miss(`Stuck at ${v} with ${left} edge${left>1?'s':''} left. Tap Start over.`,false)}
+ function fb(c,h){const f=el('.fb');f.className='fb '+c;f.innerHTML=h}
+ function miss(m,count=true){if(count&&st.first){st.first=false;streak=0;sc()}fb('nope',`<b>Not yet.</b>${m}`);el('[data-show]').hidden=false}
+ function finish(ok,once){st.done=true;
+  if(ok&&st.first){right++;streak++;pts[LV]+=10;store.set('gt-pts',pts);renderPts();el('.qcard').classList.add('pop')}else if(!ok)streak=0;
+  sc();fb(ok?'yes':'nope',`<b>${ok?(st.first?(streak>=3?`Correct! ${streak} in a row. +10`:'Correct! +10'):'Got it. (No points after a miss, but nice work.)'):'Not quite.'}</b>${esc(q.why)}`);
+  el('[data-show]').hidden=true;el('[data-next]').hidden=false;el('[data-next]').focus({preventScroll:true})}
+ async function showMe(){if(st.done)return;st.first=false;streak=0;const t=tok;
+  if(q.ty==='num'){root.querySelector('input').value=q.a}
+  if(q.ty==='tap'){st.sel=new Set(q.a);gsvg(false)}
+  if(q.ty==='color'){const G=M[q.g];st.col=chroma(Object.keys(G.v),G.e).c;gsvg(false)}
+  if(q.ty==='seq'){const G=M[q.g];st.seq=Object.keys(G.v).sort((a,b)=>deg(G,b)-deg(G,a)||a.localeCompare(b));gsvg(false)}
+  if(q.ty==='trace'){st.trail=[];st.used=st.used.map(()=>-1);st.step=0;el('[data-show]').hidden=true;
+   for(const v of q.sol){if(t!==tok)return;const G=M[q.g];if(st.trail.length){const c=st.trail[st.trail.length-1],k=G.e.findIndex(([a,b],j)=>st.used[j]<0&&((a===c&&b===v)||(a===v&&b===c)));st.used[k]=st.step++}st.trail.push(v);gsvg(false);await wait(550)}
+   if(t!==tok)return}
+  st.done=true;fb('nope',`<b>Here's one answer.</b>${esc(q.why)}`);el('[data-show]').hidden=true;el('[data-next]').hidden=false;sc()}
+ return{start};
+}
+const qEu=Quiz('eu',$('#qEu')),qCo=Quiz('co',$('#qCo'));
+
+/* ---------- tabs and level ---------- */
+const TABS=['home','euler','euler-practice','coloring','coloring-practice'];
+function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'home';
+ TABS.forEach(x=>{$('#p-'+x).hidden=x!==t;$('#t-'+x).setAttribute('aria-selected',x===t);$('#t-'+x).tabIndex=x===t?0:-1})}
+function go(t){if(location.hash.slice(1)===t)route();else location.hash=t;window.scrollTo(0,0)}
+$$('.tab').forEach(b=>{b.onclick=()=>go(b.dataset.tab);b.onkeydown=e=>{const k=TABS.indexOf(b.dataset.tab);let n=-1;if(e.key==='ArrowRight')n=(k+1)%TABS.length;if(e.key==='ArrowLeft')n=(k+TABS.length-1)%TABS.length;if(n>=0){e.preventDefault();go(TABS[n]);$('#t-'+TABS[n]).focus()}}});
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+window.addEventListener('hashchange',route);
+function pickTool(card,name){card.querySelectorAll('.pill').forEach(p=>p.setAttribute('aria-pressed',p.dataset.tool===name));card.querySelectorAll('.tool').forEach(t=>t.hidden=t.dataset.t!==name)}
+$$('.pills').forEach(pl=>{const card=pl.parentElement;pl.querySelectorAll('.pill').forEach(p=>p.onclick=()=>pickTool(card,p.dataset.tool))});
+function setLv(l){LV=l;document.documentElement.dataset.lv=l;$$('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));store.set('gt-lv',l);renderPts();qEu.start();qCo.start();
+ if(l==='a'&&$('[data-tool=eul]').getAttribute('aria-pressed')==='true')pickTool($('[data-tool=eul]').closest('.card'),'trace');bDraw();sDraw()}
+$$('[data-l]').forEach(b=>b.onclick=()=>setLv(b.dataset.l));
+$('#resetPts').onclick=()=>{pts={a:0,b:0};store.set('gt-pts',pts);renderPts()};
+function keyTap(svg,attr,fn){svg.addEventListener('keydown',e=>{const t=e.target.closest(`[${attr}]`);if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const v=t.getAttribute(attr);fn(v);svg.querySelector(`[${attr}="${v}"]`)?.focus()}})}
+
+/* ---------- tracer ---------- */
+const K5=pent(160,140,105);
+const TP=[
+ {name:'House',v:{A:[70,230],B:[250,230],C:[250,120],D:[70,120],E:[160,38]},e:M.house.e,sol:'ADECDBCAB'},
+ {name:'Bowtie',v:{A:[50,50],B:[50,225],C:[160,138],D:[270,50],E:[270,225]},e:M.bow.e,sol:'ABCDECA'},
+ {name:'Envelope',v:{A:[60,50],B:[260,50],C:[260,225],D:[60,225]},e:M.k4.e,sol:null},
+ {name:'Star K₅',v:{A:K5[0],B:K5[1],C:K5[2],D:K5[3],E:K5[4]},e:M.k5.e,sol:'ABCDEACEBDA'}
+];
+let tp=0,trail=[],used=[],step=0,anim=0,lastNew=-1;
+const tSvg=$('#tSvg'),tMsg=$('#tMsg');
+function tMsgSet(t,c=''){tMsg.textContent=t;tMsg.className='status '+c}
+function tPick(){$('#tPick').innerHTML=TP.map((p,k)=>`<button class="btn" data-k="${k}" aria-pressed="${k===tp}">${p.name}</button>`).join('');
+ $$('#tPick button').forEach(b=>b.onclick=()=>{tp=+b.dataset.k;tReset();tPick()})}
+function tDraw(){const P=TP[tp],showD=$('#tDeg').checked,cur=trail[trail.length-1];let s='';
+ P.e.forEach(([a,b],k)=>{const[x1,y1]=P.v[a],[x2,y2]=P.v[b];s+=`<line pathLength="100" class="te${used[k]>=0?' on':''}${k===lastNew?' new':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+ P.e.forEach(([a,b],k)=>{if(used[k]<0)return;const[x1,y1]=P.v[a],[x2,y2]=P.v[b],mx=x1+(x2-x1)*.42,my=y1+(y2-y1)*.42;s+=`<g class="tnum"><circle cx="${mx}" cy="${my}" r="10"/><text x="${mx}" y="${my+4}">${used[k]+1}</text></g>`});
+ for(const k in P.v){const[x,y]=P.v[k],d=deg(P,k);s+=`<circle class="tv${k===trail[0]?' start':''}${k===cur?' cur':''}" data-v="${k}" tabindex="0" role="button" aria-label="Vertex ${k}" cx="${x}" cy="${y}" r="17"/><text class="vl${k===cur?' inv':''}" x="${x}" y="${y+5}">${k}</text>`;
+  if(showD)s+=`<g class="badge${d%2?' odd':''}"><circle cx="${x+19}" cy="${y-19}" r="10"/><text x="${x+19}" y="${y-15}">${d}</text></g>`}
+ tSvg.innerHTML=s;lastNew=-1}
+function tReset(){anim++;const P=TP[tp];trail=[];used=P.e.map(()=>-1);step=0;lastNew=-1;tDraw();tMsgSet('Tap any vertex to start.')}
+function tMove(v){const P=TP[tp];
+ if(!trail.length){trail=[v];tDraw();tMsgSet(`Started at ${v}. Tap a vertex connected to ${v}.`);return}
+ const c=trail[trail.length-1],k=P.e.findIndex(([a,b],i)=>used[i]<0&&((a===c&&b===v)||(a===v&&b===c)));
+ if(k<0){tMsgSet(`No unused edge between ${c} and ${v}.`,'bad');return}
+ used[k]=step++;lastNew=k;trail.push(v);tDraw();
+ const left=used.filter(x=>x<0).length;
+ if(!left){tMsgSet(trail[0]===v?`Euler circuit! All ${P.e.length} edges, ending back at ${v}.`:`Euler path! All ${P.e.length} edges, from ${trail[0]} to ${v}. Not a circuit since you ended somewhere new.`,'win');return}
+ if(!P.e.some(([a,b],i)=>used[i]<0&&(a===v||b===v)))tMsgSet(`Stuck at ${v} with ${left} edge${left>1?'s':''} left. Undo or reset and try a different start.`+(P.sol?'':' Check the degrees: all four are odd, so no route can work.'),'bad');
+ else tMsgSet(`At ${v}. ${left} edge${left>1?'s':''} to go.`)}
+function tUndo(){anim++;if(trail.length<=1){tReset();return}const k=used.indexOf(step-1);used[k]=-1;step--;trail.pop();tDraw();tMsgSet(`Back at ${trail[trail.length-1]}.`)}
+async function tWatch(){tReset();const tok=anim,P=TP[tp];
+ if(!P.sol){$('#tDeg').checked=true;tDraw();tMsgSet('No solution exists. All four vertices have degree 3, and an Euler path allows at most 2 odd vertices.','bad');return}
+ for(const v of P.sol){if(tok!==anim)return;tMove(v);await wait(700)}}
+tSvg.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t){anim++;tMove(t.dataset.v)}});keyTap(tSvg,'data-v',v=>{anim++;tMove(v)});
+$('#tUndo').onclick=tUndo;$('#tReset').onclick=tReset;$('#tWatch').onclick=tWatch;$('#tDeg').onchange=tDraw;
+
+/* ---------- builders (Euler and coloring) ---------- */
+const BV='ABCDEFG'.split(''),BP={};pent(160,138,108,7).forEach((p,i)=>BP[BV[i]]=p);
+function Builder(svg,msg,mode){const st={E:[],sel:null,col:null};
+ const has=(a,b)=>st.E.findIndex(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+ const G=()=>({v:BP,e:st.E});
+ function draw(){let s='';st.E.forEach(([a,b])=>{const[x1,y1]=BP[a],[x2,y2]=BP[b];s+=`<line class="te" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+  for(const k of BV){const[x,y]=BP[k],d=deg(G(),k),c=st.col&&st.col[k];s+=`<circle class="tv${st.sel===k?' sel':''}" data-v="${k}" tabindex="0" role="button" aria-label="Vertex ${k}" cx="${x}" cy="${y}" r="18" style="${c!=null?'fill:'+PAL[c]:''}"/><text class="vl${c!=null?' dk':''}" x="${x}" y="${y+5}">${k}</text>`;
+   if(mode==='eu')s+=`<g class="badge${d%2?' odd':''}"><circle cx="${x+20}" cy="${y-20}" r="10"/><text x="${x+20}" y="${y-16}">${d}</text></g>`}
+  svg.innerHTML=s;read()}
+ function read(){const n=st.E.length;let h,c='';
+  if(st.sel)h=`Selected ${st.sel}. Tap another vertex to add or remove an edge.`;
+  else if(!n)h='Tap two vertices to connect them.';
+  else if(mode==='eu'){const live=BV.filter(k=>deg(G(),k)),seen=new Set([live[0]]),q=[live[0]];while(q.length){const v=q.pop();nbrs(G(),v).forEach(u=>{if(!seen.has(u)){seen.add(u);q.push(u)}})}
+   const odd=BV.filter(k=>deg(G(),k)%2),sum=BV.reduce((s,k)=>s+deg(G(),k),0);
+   if(seen.size<live.length){h='Not connected: the edges are in separate pieces, so no Euler path.';c='bad'}
+   else if(!odd.length){h='Euler circuit! Every vertex is even. Start anywhere.';c='win'}
+   else if(odd.length===2){h=`Euler path from ${odd[0]} to ${odd[1]}. Exactly 2 odd vertices.`;c='win'}
+   else{h=`Neither. ${odd.length} odd vertices (${odd.join(', ')}). Need 0 or 2.`;c='bad'}
+   h+=`<small>Edges: ${n}. Odd vertices: ${odd.length}.<span class="only-b"> Sum of degrees = ${sum} = 2 × ${n}.</span></small>`}
+  else{if(st.col){const k=new Set(Object.values(st.col)).size,w=clique(BV,st.E),D=Math.max(...BV.map(v=>deg(G(),v)));h=`Chromatic number: ${k}. That's the fewest colors that work.<small class="only-b">Largest clique ω = ${w}, max degree Δ = ${D}. So ${w} ≤ χ ≤ ${D+1}, and here χ = ${k}.</small>`;c='win'}
+   else h=`Edges: ${n}. Tap Solve to find the fewest colors.`}
+  msg.innerHTML=h;msg.className='status '+c}
+ function tap(v){if(!st.sel){st.sel=v}else if(st.sel===v){st.sel=null}else{const i=has(st.sel,v);i>=0?st.E.splice(i,1):st.E.push([st.sel,v]);st.sel=null;st.col=null}draw()}
+ svg.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)tap(t.dataset.v)});keyTap(svg,'data-v',tap);
+ return{draw,clear(){st.E=[];st.sel=null;st.col=null;draw()},rand(){st.E=[];st.sel=null;st.col=null;BV.forEach((a,i)=>BV.slice(i+1).forEach(b=>{if(Math.random()<.38)st.E.push([a,b])}));draw()},solve(){st.sel=null;st.col=chroma(BV,st.E).c;draw()}}}
+const bE=Builder($('#bSvg'),$('#bMsg'),'eu'),bC=Builder($('#sSvg'),$('#sMsg'),'co');
+const bDraw=()=>bE.draw(),sDraw=()=>bC.draw();
+$('#bClear').onclick=bE.clear;$('#bRand').onclick=bE.rand;$('#sClear').onclick=bC.clear;$('#sRand').onclick=bC.rand;$('#sSolve').onclick=bC.solve;
+
+/* ---------- Königsberg ---------- */
+const KV={N:[160,42],I:[112,140],S:[160,238],E:[272,140]},KN={N:'North',I:'Island',S:'South',E:'East'};
+const KB=[['N','I',-30],['N','I',30],['S','I',30],['S','I',-30],['N','E',0],['S','E',0],['I','E',0]];
+let kTrail=[],kUsed=[],kStep=0;const kSvg=$('#kSvg'),kMsg=$('#kMsg');
+const kEdges=()=>$('#kExtra').checked?[...KB,['N','E',38]]:KB;
+function kPath([a,b,o]){const[x1,y1]=KV[a],[x2,y2]=KV[b],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),cx=(x1+x2)/2-dy/L*o*2,cy=(y1+y2)/2+dx/L*o*2;return{d:`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`,mx:(x1+2*cx+x2)/4,my:(y1+2*cy+y2)/4}}
+function kDraw(){const E=kEdges(),cur=kTrail[kTrail.length-1];let s=`<rect class="river" x="0" y="0" width="320" height="280" rx="12"/>`;
+ E.forEach((e,k)=>{const p=kPath(e);s+=`<path class="br${kUsed[k]>=0?' on':''}" d="${p.d}"/>`});
+ E.forEach((e,k)=>{const p=kPath(e);s+=`<path class="hit" data-b="${k}" tabindex="0" role="button" aria-label="Bridge ${KN[e[0]]} to ${KN[e[1]]}" d="${p.d}"/>`;if(kUsed[k]>=0)s+=`<g class="tnum"><circle cx="${p.mx}" cy="${p.my}" r="10"/><text x="${p.mx}" y="${p.my+4}">${kUsed[k]+1}</text></g>`});
+ for(const k in KV){const[x,y]=KV[k],d=E.filter(([a,b])=>a===k||b===k).length;s+=`<circle class="landc${k===cur?' cur':''}${k===kTrail[0]?' start':''}" data-l2="${k}" tabindex="0" role="button" aria-label="${KN[k]}" cx="${x}" cy="${y}" r="${k==='I'?30:26}"/><text class="vl${k===cur?' inv':' dk'}" x="${x}" y="${y+5}" style="font-size:12px">${KN[k]}</text>`;
+  if($('#kDeg').checked)s+=`<g class="badge${d%2?' odd':''}"><circle cx="${x+26}" cy="${y-24}" r="11"/><text x="${x+26}" y="${y-20}">${d}</text></g>`}
+ kSvg.innerHTML=s}
+function kReset(){kTrail=[];kUsed=kEdges().map(()=>-1);kStep=0;kDraw();kMsg.className='status';kMsg.textContent='Tap a land area to start.'}
+function kLand(v){if(kTrail.length){kMsg.className='status';kMsg.textContent='Now tap a bridge to cross it.';return}kTrail=[v];kDraw();kMsg.className='status';kMsg.textContent=`Starting on ${KN[v]}. Tap a bridge touching it.`}
+function kBridge(k){const E=kEdges();if(!kTrail.length){kMsg.textContent='Tap a land area first.';return}const c=kTrail[kTrail.length-1],[a,b]=E[k];
+ if(kUsed[k]>=0){kMsg.className='status bad';kMsg.textContent='You already crossed that bridge.';return}
+ if(a!==c&&b!==c){kMsg.className='status bad';kMsg.textContent=`That bridge doesn't touch ${KN[c]}.`;return}
+ const v=a===c?b:a;kUsed[k]=kStep++;kTrail.push(v);kDraw();const left=kUsed.filter(x=>x<0).length;
+ if(!left){kMsg.className='status win';kMsg.textContent=`You crossed all ${E.length} bridges once, ending on ${KN[v]}! The 8th bridge left only 2 odd land areas (Island and South).`;return}
+ if(!E.some(([x,y],j)=>kUsed[j]<0&&(x===v||y===v))){kMsg.className='status bad';kMsg.innerHTML=`Stuck on ${KN[v]} with ${left} bridge${left>1?'s':''} left.`+($('#kExtra').checked?' With the 8th bridge, try starting on the Island or South.':'<small>Turn on "Count bridges per land": every land area has an odd number of bridges (5, 3, 3, 3). Four odd vertices, so no walk exists. Euler proved this in 1736.</small>');return}
+ kMsg.className='status';kMsg.textContent=`On ${KN[v]}. ${left} bridge${left>1?'s':''} to go.`}
+kSvg.addEventListener('click',e=>{const b=e.target.closest('[data-b]'),l=e.target.closest('[data-l2]');if(b)kBridge(+b.dataset.b);else if(l)kLand(l.dataset.l2)});
+keyTap(kSvg,'data-b',v=>kBridge(+v));keyTap(kSvg,'data-l2',kLand);
+$('#kReset').onclick=kReset;$('#kDeg').onchange=kDraw;$('#kExtra').onchange=kReset;
+
+/* ---------- eulerize ---------- */
+const EL='ABCDEFGHI'.split(''),EV={};EL.forEach((k,i)=>EV[k]=[60+(i%3)*100,40+Math.floor(i/3)*90]);
+const EE=[['A','B'],['B','C'],['D','E'],['E','F'],['G','H'],['H','I'],['A','D'],['D','G'],['B','E'],['E','H'],['C','F'],['F','I']];
+let dup=EE.map(()=>false);const eSvg=$('#eSvg');
+function eDraw(){let s='';const extra=EE.filter((_,k)=>dup[k]);
+ EE.forEach(([a,b],k)=>{const[x1,y1]=EV[a],[x2,y2]=EV[b];s+=`<line class="te" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  if(dup[k]){const nx=y1===y2?0:1,ny=y1===y2?1:0,cx=(x1+x2)/2+nx*34,cy=(y1+y2)/2+ny*34;s+=`<path class="dup" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}"/>`}
+  s+=`<line class="hit" data-e="${k}" tabindex="0" role="button" aria-label="Street ${a} to ${b}${dup[k]?', walked twice':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+ let odd=0;for(const k of EL){const[x,y]=EV[k],d=deg({e:EE},k,extra);if(d%2)odd++;
+  s+=`<circle class="tv" style="cursor:default" cx="${x}" cy="${y}" r="15"/><text class="vl" x="${x}" y="${y+5}">${k}</text><g class="badge${d%2?' odd':''}"><circle cx="${x+18}" cy="${y-17}" r="10"/><text x="${x+18}" y="${y-13}">${d}</text></g>`}
+ eSvg.innerHTML=s;const n=extra.length,m=$('#eMsg');
+ if(!odd){m.className='status win';m.textContent=n===4?'All corners even with 4 repeats. That\'s the minimum: 4 odd corners, none next to each other, so pairing them costs 2 streets per pair.':`All corners even, so a circuit exists now. You used ${n} repeats. Can you do it with fewer?`}
+ else{m.className='status';m.textContent=`Odd corners: ${odd}. Streets walked twice: ${n}.`}}
+const eTog=k=>{dup[+k]=!dup[+k];eDraw()};
+eSvg.addEventListener('click',e=>{const t=e.target.closest('[data-e]');if(t)eTog(t.dataset.e)});keyTap(eSvg,'data-e',eTog);
+$('#eReset').onclick=()=>{dup=EE.map(()=>false);eDraw()};
+
+/* ---------- coloring puzzles ---------- */
+const W=pent(160,140,105),PO=pent(160,140,115),PI=pent(160,140,52);
+const CP=[
+ {name:'Square',goal:2,story:'Four study groups. An edge means two groups share a student, so they need different meeting days (colors).',v:{A:[70,60],B:[250,60],C:[250,215],D:[70,215]},e:M.sq.e},
+ {name:'Clubs',goal:3,story:'Art (A), Band (B), Chess (C), Drama (D), Esports (E), FBLA (F). Edges connect clubs that share members. Each color is a meeting day.',v:{A:[60,60],B:[200,40],C:[140,150],D:[270,140],E:[60,225],F:[220,235]},e:M.clubs.e},
+ {name:'Wheel',goal:4,story:'A hub connected to a 5-vertex rim. Harder than it looks.',v:{H:[160,140],A:W[0],B:W[1],C:W[2],D:W[3],E:W[4]},e:M.w5.e},
+ {name:'Petersen',goal:3,story:'The Petersen graph, famous in graph theory. Every vertex has degree 3. Can you hit the goal?',v:{A:PO[0],B:PO[1],C:PO[2],D:PO[3],E:PO[4],F:PI[0],G:PI[1],H:PI[2],I:PI[3],J:PI[4]},e:[['A','B'],['B','C'],['C','D'],['D','E'],['E','A'],['A','F'],['B','G'],['C','H'],['D','I'],['E','J'],['F','H'],['H','J'],['J','G'],['G','I'],['I','F']]}
+];
+let cp=0,col={},cTok=0,cCur=null;const cSvg=$('#cSvg'),cPal=palette($('#cPal'));
+function cPick(){$('#cPick').innerHTML=CP.map((p,k)=>`<button class="btn" data-k="${k}" aria-pressed="${k===cp}">${p.name}</button>`).join('');
+ $$('#cPick button').forEach(b=>b.onclick=()=>{cp=+b.dataset.k;cTok++;col={};cCur=null;$('#cLog').innerHTML='';cPick();cDraw()})}
+function cDraw(){const P=CP[cp];let s='',bad=0;
+ P.e.forEach(([a,b])=>{const[x1,y1]=P.v[a],[x2,y2]=P.v[b],x=col[a]!=null&&col[a]===col[b];if(x)bad++;s+=`<line class="ce${x?' bad':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+ for(const k in P.v){const[x,y]=P.v[k],c=col[k];s+=`<circle class="tv${k===cCur?' sel':''}" data-v="${k}" tabindex="0" role="button" aria-label="Vertex ${k}${c!=null?', '+PALN[c]:''}" cx="${x}" cy="${y}" r="19" style="${c!=null?'fill:'+PAL[c]:''}"/><text class="vl${c!=null?' dk':''}" x="${x}" y="${y+5}">${k}</text>`}
+ cSvg.innerHTML=s;$('#cStory').textContent=P.story;
+ const n=Object.keys(P.v).length,done=Object.keys(col).length,u=new Set(Object.values(col)).size,m=$('#cMsg');
+ if(bad){m.className='status bad';m.textContent=`${bad} conflict${bad>1?'s':''}: connected vertices share a color (red dashed edges).`}
+ else if(done<n){m.className='status';m.textContent=`Goal: ${P.goal} colors. Colored ${done} of ${n}. Colors used: ${u}.`}
+ else if(u<=P.goal){m.className='status win';m.textContent=`Valid coloring with ${u} colors. That's the chromatic number for this graph!`}
+ else{m.className='status';m.textContent=`Valid, nice! But you used ${u} colors. It can be done with ${P.goal}.`}}
+function cPaint(k){cTok++;cCur=null;const b=cPal.get();if(b<0)delete col[k];else col[k]=b;cDraw()}
+cSvg.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)cPaint(t.dataset.v)});keyTap(cSvg,'data-v',cPaint);
+$('#cClear').onclick=()=>{cTok++;col={};cCur=null;$('#cLog').innerHTML='';cDraw()};
+$('#cGreedy').onclick=async()=>{const tok=++cTok,P=CP[cp];col={};const log=$('#cLog');log.innerHTML='';
+ const order=Object.keys(P.v).sort((a,b)=>deg(P,b)-deg(P,a)||a.localeCompare(b));
+ for(const k of order){if(tok!==cTok)return;const nb=new Set(nbrs(P,k).map(u=>col[u]).filter(x=>x!=null));let c=0;while(nb.has(c))c++;col[k]=c;cCur=k;cDraw();
+  const li=document.createElement('li');li.textContent=`${k} (degree ${deg(P,k)}) gets ${PALN[c]}`;log.append(li);log.scrollTop=log.scrollHeight;await wait(750)}
+ if(tok!==cTok)return;cCur=null;cDraw();const u=new Set(Object.values(col)).size,li=document.createElement('li');
+ li.textContent=u>P.goal?`Greedy used ${u} colors, but ${P.goal} is possible. Order matters!`:`Greedy used ${u} colors, which is the best possible here.`;log.append(li)};
+
+/* ---------- map of Graphia ---------- */
+const RG=[
+ {n:'Northwood',p:'20,20 160,20 160,90 110,90 20,90',l:[78,58]},
+ {n:'Eastfield',p:'160,20 300,20 300,130 210,130 210,90 160,90',l:[250,68]},
+ {n:'Southport',p:'300,130 300,240 260,240 210,170 210,130',l:[262,182]},
+ {n:'Lowmarsh',p:'260,240 60,240 110,170 210,170',l:[160,212]},
+ {n:'Westvale',p:'60,240 20,240 20,90 110,90 110,170',l:[58,160]},
+ {n:'Capital',p:'110,90 210,90 210,170 110,170',l:[160,134]}
+];
+const RA=[[0,1],[1,2],[2,3],[3,4],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4]];
+let mcol={};const mSvg=$('#mSvg'),mPal=palette($('#mPal'));
+function mDraw(){const bad=new Set();let nb=0;RA.forEach(([a,b])=>{if(mcol[a]!=null&&mcol[a]===mcol[b]){bad.add(a);bad.add(b);nb++}});let s='';
+ RG.forEach((r,k)=>{const c=mcol[k];s+=`<polygon class="rg${bad.has(k)?' bad':''}" data-r="${k}" tabindex="0" role="button" aria-label="${r.n}${c!=null?', '+PALN[c]:''}" points="${r.p}" style="fill:${c!=null?PAL[c]:'var(--paper)'}"/>`});
+ if($('#mDual').checked){s+='<g class="dual">';RA.forEach(([a,b])=>{s+=`<line x1="${RG[a].l[0]}" y1="${RG[a].l[1]}" x2="${RG[b].l[0]}" y2="${RG[b].l[1]}"/>`});RG.forEach(r=>{s+=`<circle cx="${r.l[0]}" cy="${r.l[1]-14}" r="4"/>`});s+='</g>'}
+ RG.forEach((r,k)=>{s+=`<text class="rl${mcol[k]!=null?' dk':''}" x="${r.l[0]}" y="${r.l[1]+4}">${r.n}</text>`});
+ mSvg.innerHTML=s;const done=Object.keys(mcol).length,u=new Set(Object.values(mcol)).size,m=$('#mMsg');
+ if(nb){m.className='status bad';m.textContent=`${nb} border${nb>1?'s':''} with matching colors (outlined in red).`}
+ else if(done<RG.length){m.className='status';m.textContent=`Colored ${done} of ${RG.length} regions with ${u} color${u===1?'':'s'}. Try for the fewest.`}
+ else if(u<=4){m.className='status win';m.innerHTML=`Map colored with ${u} colors!<small>The 5 outer regions form an odd ring around the Capital, so 4 is the minimum. And by the Four Color Theorem, no flat map ever needs more.</small>`}
+ else{m.className='status';m.textContent=`Valid, with ${u} colors. Can you do it with 4?`}}
+function mPaint(k){const b=mPal.get();if(b<0)delete mcol[k];else mcol[k]=b;mDraw()}
+mSvg.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t)mPaint(t.dataset.r)});keyTap(mSvg,'data-r',mPaint);
+$('#mClear').onclick=()=>{mcol={};mDraw()};$('#mDual').onchange=mDraw;
+
+/* ---------- init ---------- */
+route();setLv(LV);tPick();tReset();kReset();eDraw();cPick();cDraw();mDraw();
+}
+</script>
+</body>
+</html>
